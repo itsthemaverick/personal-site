@@ -60,6 +60,17 @@ if (fs.existsSync(llmsFullPath)) {
 
 const sitemapPath = path.join(DIST, 'sitemap.xml');
 check('sitemap.xml exists', fs.existsSync(sitemapPath));
+
+const googleVerifyFile = 'googleb2d3feeda0033ea9.html';
+const googleVerifyPath = path.join(DIST, googleVerifyFile);
+check(`${googleVerifyFile} exists in dist/`, fs.existsSync(googleVerifyPath));
+if (fs.existsSync(googleVerifyPath)) {
+  const googleVerifyBody = fs.readFileSync(googleVerifyPath, 'utf8').trim();
+  check(
+    `${googleVerifyFile} contains exact verification token`,
+    googleVerifyBody === `google-site-verification: ${googleVerifyFile}`,
+  );
+}
 if (fs.existsSync(sitemapPath)) {
   const sitemapXml = fs.readFileSync(sitemapPath, 'utf8');
   check('sitemap contains urlset', sitemapXml.includes('<urlset'));

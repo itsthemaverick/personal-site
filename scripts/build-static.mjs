@@ -3366,7 +3366,15 @@ async function main() {
   copyRecursive(path.join(ASSETS_DIR, 'fonts'), path.join(DIST_DIR, 'assets', 'fonts'));
   copyRecursive(path.join(ASSETS_DIR, 'images'), path.join(DIST_DIR, 'images'));
   copyRecursive(path.join(ASSETS_DIR, 'og'), path.join(DIST_DIR, 'og'));
-  for (const rootFile of ['favicon.ico', 'icon.png', 'apple-icon.png', 'og.png', 'manifest.json']) {
+  const rootStaticFiles = [
+    'favicon.ico',
+    'icon.png',
+    'apple-icon.png',
+    'og.png',
+    'manifest.json',
+    ...fs.readdirSync(ASSETS_DIR).filter((name) => /^google[a-f0-9]+\.html$/i.test(name)),
+  ];
+  for (const rootFile of rootStaticFiles) {
     const srcFile = path.join(ASSETS_DIR, rootFile);
     if (fs.existsSync(srcFile)) {
       fs.copyFileSync(srcFile, path.join(DIST_DIR, rootFile));
