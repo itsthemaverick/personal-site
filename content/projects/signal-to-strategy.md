@@ -1,14 +1,15 @@
 ---
 title: "Signal-to-Strategy"
-subtitle: "User Behaviour Prediction"
-link: "https://github.com/itsthemaverick/signal-to-strategy"
-sourceRepository: "https://github.com/itsthemaverick/signal-to-strategy"
-date: "2026-05-01"
+subtitle: "User Behaviour Prediction Pipeline"
+link: "https://github.com/itsthemaverick/Signal-to-Strategy-An-End-to-End-ML-System-for-User-Behavior-Prediction"
+sourceRepository: "https://github.com/itsthemaverick/Signal-to-Strategy-An-End-to-End-ML-System-for-User-Behavior-Prediction"
+date: "2026-09-18"
 tech:
   - "Python"
-  - "Machine Learning"
-  - "Data Analysis"
+  - "FastAPI"
+  - "Scikit-learn"
+  - "Pandas"
 status: "shipped"
 ---
 
-Developed an ML project identifying patterns in user behaviour and using predictions to inform strategy.
+End-to-end machine learning workflow for device and app usage behavior prediction, covering feature engineering, model evaluation, and a FastAPI inference interface.

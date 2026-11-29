@@ -1,13 +1,13 @@
 ---
 title: "ZION Event Website"
-subtitle: "DYPIT College Tech Fest"
+subtitle: "DYPIT Technical Team"
 link: "https://ziondit.online"
 date: "2026-01-01"
 endDate: "2026-05-31"
 tech:
-  - "Web Development"
   - "JavaScript"
+  - "Web Development"
 status: "archive"
 ---
 
-Contributed to the ZION event website and organized a technology-based treasure hunt.
+Contributed to technical work and event website development for the ZION campus tech fest at DYPIT.

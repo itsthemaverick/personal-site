@@ -1303,7 +1303,8 @@ a.project-entry:focus-visible .project-entry-external {
   padding-left: 0;
 }
 
-.course-container a {
+.course-container a,
+.course-container .course-row {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   column-gap: 1rem;
@@ -1832,7 +1833,7 @@ a.project-entry:focus-visible .project-entry-external {
 }
 
 @media screen and (min-width: 736px) {
-  @container site-header (min-width: 42rem) {
+  @container site-header (min-width: 48rem) {
     .nav-links {
       display: flex;
       margin: 0 1.5rem;
@@ -3301,6 +3302,28 @@ main {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 0.85rem;
+}
+
+.project-entry-specs {
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+  max-width: var(--measure-read);
+}
+
+.project-spec-row {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+
+.project-spec-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-bold);
+  margin-right: 0.35rem;
 }
 
 .gh-action-btn,

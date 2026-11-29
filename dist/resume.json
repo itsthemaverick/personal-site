@@ -2,11 +2,11 @@
   "$schema": "https://raw.githubusercontent.com/jsonresume/resume-schema/v1.0.0/schema.json",
   "basics": {
     "name": "Yashraj Bhogade",
-    "label": "AI & Machine Learning Engineer",
+    "label": "Undergraduate Software Engineer",
     "image": "https://maverick.is-cool.dev/images/me.jpg",
     "email": "yashrajbhogadepatil@gmail.com",
     "url": "https://maverick.is-cool.dev/",
-    "summary": "AI & Machine Learning Engineer specializing in neural architectures from scratch in C, agentic AI workflows, and AI red teaming. View research and code.",
+    "summary": "B.Tech AI & Data Science undergraduate in Pune building systems software, local-network tools, and deterministic pipelines in C and Python.",
     "location": {
       "city": "Pune"
     },
@@ -26,146 +26,125 @@
   "work": [
     {
       "name": "SprougHub Foundation",
-      "position": "Software Development Engineer & Machine Learning Engineer Intern",
+      "position": "Software Development & ML Intern (Internship)",
       "url": "https://sproughub.info",
       "startDate": "2026-09-01",
-      "summary": "Worked on web platforms and Project JHEP, an AI-powered Learning Management System; contributed to frontend, backend, and AI/ML development. Served as Project Lead, coordinating a 10-member team.",
+      "summary": "Contributed to web platforms and Project JHEP learning management tooling across frontend and backend components.",
       "highlights": [
-        "Contributed to frontend, backend, and AI/ML development for Project JHEP, an AI-powered Learning Management System.",
-        "Served as Project Lead, coordinating a 10-member team across engineering tasks."
+        "Built responsive web components and interactive pages for community programs, donations, and volunteer registration.",
+        "Contributed to teacher portal modules for educational content management."
       ]
     },
     {
       "name": "DevKraft",
-      "position": "Research Intern",
+      "position": "Research Intern (Internship)",
       "url": "https://github.com/itsthemaverick/Deepreach-Engine",
       "startDate": "2026-09-01",
       "endDate": "2026-11-01",
-      "summary": "Contributed to Deepreach, a web-based company discovery and research workflow for identifying potential event sponsors. Worked on agentic AI workflows, prompt design, and guardrails for structured company discovery.",
+      "summary": "Engineered Deepreach Engine, an evidence-backed corporate sponsor discovery pipeline and web interface built with deterministic extraction rather than LLM-generated claims.",
       "highlights": [
-        "Contributed to Deepreach, building company discovery and research workflows for potential event sponsors.",
-        "Designed agentic AI workflows, prompt designs, and guardrails for structured company discovery by criteria such as location and market capitalisation."
+        "Built a multi-stage FastAPI pipeline querying 9 public sources with SSE progress streaming to a React frontend.",
+        "Implemented multi-pass deduplication, verbatim source provenance, and side-by-side conflict detection for extracted company data."
       ]
     },
     {
       "name": "ByteMinds Society",
-      "position": "Joint Secretary",
-      "url": "https://dypvp.edu.in",
+      "position": "Joint Secretary (Student Society)",
       "startDate": "2026-09-01",
-      "summary": "Coordinate technical activities, workshops, coding events, and society administration; support member coordination and coding education for underprivileged students.",
+      "summary": "Coordinated student technical activities, coding sessions, and society administration.",
       "highlights": [
-        "Coordinate technical activities, workshops, and coding competitions.",
-        "Support member coordination and coding education for underprivileged students."
+        "Organized technical workshops and peer coding sessions."
       ]
     },
     {
       "name": "ZION, DYPIT",
-      "position": "Technical Team Member & Event Lead",
+      "position": "Technical Team Member (Campus Event)",
       "url": "https://ziondit.online",
       "startDate": "2026-01-01",
       "endDate": "2026-05-31",
-      "summary": "Contributed to the ZION event website (ziondit.online); worked on technical event activities and led a technology-based treasure hunt.",
+      "summary": "Contributed to technical work and event website development for ZION at Dr. D. Y. Patil Institute of Technology.",
       "highlights": [
-        "Contributed to development and deployment of the ZION event website.",
-        "Led event activities including designing and managing a technology-based treasure hunt."
+        "Contributed to development and deployment of the ZION event website (ziondit.online).",
+        "Supported technical event operations and execution."
       ]
     },
     {
       "name": "Edusmile",
-      "position": "Part-Time Mathematics & Programming Instructor",
-      "url": "https://dypvp.edu.in",
+      "position": "Mathematics & Programming Instructor (Part-Time)",
       "startDate": "2025-10-01",
-      "summary": "Taught Python and C to Classes 8–12 in group-based open-course sessions, and academic mathematics through Grade 12 (algebra, trigonometry, coordinate geometry, statistics, probability) to 16 students.",
+      "summary": "Taught Python and C to students in Classes 8–12 and mathematics up to Grade 12 across batches totalling approximately 16 students.",
       "highlights": [
-        "Teach Python and C in group-based open-course sessions.",
-        "Instruct academic mathematics through Grade 12 covering algebra, trigonometry, coordinate geometry, statistics, and probability."
+        "Instructed foundational programming in C and Python in small-group sessions.",
+        "Taught Grade 12 mathematics covering algebra, trigonometry, coordinate geometry, calculus, statistics, and probability."
       ]
     },
     {
       "name": "Sarthasangati Foundation",
-      "position": "Web Development Contributor",
-      "url": "https://dypvp.edu.in",
+      "position": "Web Development Contributor (Volunteering)",
       "startDate": "2025-06-01",
       "endDate": "2025-08-31",
-      "summary": "Developed a website for the foundation and assisted with technical aspects of web development and website requirements.",
-      "highlights": [
-        "Developed and published website for the foundation.",
-        "Assisted with technical aspects of web development and requirements gathering."
-      ]
+      "summary": "Assisted with website development and technical requirements for the foundation."
     }
   ],
   "education": [
     {
-      "institution": "Dr. D. Y. Patil Institute of Technology, Pimpri, Pune",
+      "institution": "Dr. D. Y. Patil Institute of Technology, Pimpri, Pune (Affiliated with SPPU)",
       "url": "https://dypvp.edu.in",
-      "area": "B.Tech in Artificial Intelligence & Data Science",
-      "endDate": "2029",
-      "courses": [
-        "AIDS 201 - Linear Algebra",
-        "AIDS 202 - Calculus",
-        "AIDS 203 - Data Structures & Algorithms",
-        "AIDS 204 - Digital Electronics & Computer Organization",
-        "AIDS 205 - Operating Systems",
-        "AIDS 206 - Fundamentals of AI & ML"
-      ]
+      "area": "B.Tech in Artificial Intelligence & Data Science (CGPA ~9.61 · Sem 1: 9.59, Sem 2: 9.64)",
+      "endDate": "2029"
     }
   ],
   "skills": [
     {
-      "name": "Data Analysis",
+      "name": "Programming Languages",
       "keywords": [
-        "Jupyter Notebook",
-        "Matplotlib",
-        "Seaborn"
+        "C (Advanced)",
+        "Python (Intermediate)",
+        "JavaScript (Intermediate)",
+        "C++ (Beginner)",
+        "Java (Beginner)",
+        "Rust (Beginner)",
+        "SQL (Beginner)"
       ]
     },
     {
-      "name": "Databases",
+      "name": "Systems & Domains",
       "keywords": [
-        "MongoDB",
-        "MySQL",
-        "SQL"
+        "Systems Programming",
+        "Linux & Operating Systems",
+        "Computer Networking",
+        "Application & Network Security",
+        "Backend Engineering",
+        "AI Security & Adversarial Testing"
       ]
     },
     {
-      "name": "Languages",
+      "name": "Frameworks & Libraries",
       "keywords": [
-        "C",
-        "JavaScript",
-        "Python",
-        "C++",
-        "Java",
-        "Rust"
-      ]
-    },
-    {
-      "name": "ML Engineering",
-      "keywords": [
+        "Flask / Werkzeug",
+        "PyQt5",
+        "FastAPI",
+        "React",
+        "Vite",
+        "Tailwind CSS",
+        "Django",
+        "Node.js",
         "NumPy",
         "Pandas",
-        "Keras",
-        "OpenCV",
-        "PyTorch",
         "Scikit-learn",
-        "SciPy",
-        "TensorFlow"
+        "Matplotlib",
+        "PyTorch"
       ]
     },
     {
-      "name": "Tools",
+      "name": "Tools & Data Stores",
       "keywords": [
         "Git",
-        "Docker"
-      ]
-    },
-    {
-      "name": "Web Development",
-      "keywords": [
-        "Express",
-        "FastAPI",
-        "Node.js",
-        "React",
-        "Django"
+        "Docker",
+        "Shell (Bash / PowerShell)",
+        "Linux",
+        "SQLite",
+        "MySQL"
       ]
     }
   ],

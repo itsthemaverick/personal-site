@@ -652,7 +652,8 @@ a.project-entry:focus-visible .project-entry-external {
   padding-left: 0;
 }
 
-.course-container a {
+.course-container a,
+.course-container .course-row {
   display: grid;
   grid-template-columns: 4.5rem minmax(0, 1fr);
   column-gap: 1rem;

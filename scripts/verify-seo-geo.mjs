@@ -44,7 +44,7 @@ if (fs.existsSync(llmsPath)) {
   const llmsTxt = fs.readFileSync(llmsPath, 'utf8');
   check('llms.txt has H1 site title', llmsTxt.startsWith('# Yashraj Bhogade'));
   check('llms.txt references Core Entities', llmsTxt.includes('## Core Entities & Identity'));
-  check('llms.txt references Featured Articles', llmsTxt.includes('## Featured Technical Articles & Research'));
+  check('llms.txt references Featured Articles', llmsTxt.includes('## Featured Technical Articles'));
   check('llms.txt references llms-full.txt', llmsTxt.includes('/llms-full.txt'));
 }
 
@@ -71,6 +71,7 @@ console.log('\n--- 2. Auditing Emitted HTML Pages ---');
 const htmlFiles = [
   'index.html',
   'about/index.html',
+  'academics/index.html',
   'resume/index.html',
   'projects/index.html',
   'writing/index.html',

@@ -1,6 +1,6 @@
 ---
 title: "Contact"
 heading: "Get in touch"
-description: "Get in touch with Yashraj Bhogade for AI & ML engineering collaborations, research opportunities, or technical inquiries. Email and social profiles."
-hint: "I usually respond within 24 hours. For speaking invitations, email is best."
+description: "Contact Yashraj Bhogade regarding software engineering internships, systems or security collaboration, and open-source software projects."
+hint: "Best reached by email for software engineering internships, systems or security projects, and open-source collaboration."
 ---

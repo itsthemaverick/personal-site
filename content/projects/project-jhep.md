@@ -1,16 +1,14 @@
 ---
 title: "Project JHEP"
 subtitle: "SprougHub Foundation"
-link: "https://github.com/itsthemaverick"
+link: "https://github.com/itsthemaverick/JHEP-Learning-Hub-A-Teacher-Portal-for-Education-Content-Management"
+sourceRepository: "https://github.com/itsthemaverick/JHEP-Learning-Hub-A-Teacher-Portal-for-Education-Content-Management"
 sourceWork: "SprougHub Foundation"
-date: "2026-09-01"
-ongoing: true
+date: "2026-09-20"
 tech:
-  - "React"
-  - "Node.js"
-  - "FastAPI"
-  - "AI/ML"
+  - "JavaScript"
+  - "HTML/CSS"
 status: "shipped"
 ---
 
-AI-powered Learning Management System. Served as Project Lead, coordinating a 10-member team across frontend, backend, and AI/ML development.
+Teacher portal for educational content management developed during work with SprougHub Foundation.

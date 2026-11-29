@@ -7,7 +7,7 @@ description: 'How control-plane instructions and untrusted data collapse into a 
 > **Executive Summary & Key Takeaways:**
 > - **Primary Premise:** Prompt injection is a fundamental architectural vulnerability resulting from the absence of hardware or execution-level separation between instructions (control plane) and data (data plane) in autoregressive transformer models.
 > - **Methodology / Stack:** Mathematical analysis of self-attention matrices, RAG vector indexing side-channels, reproducible local Python containment harness with nonce-based spotlighting, and taint-tracked capability gating.
-> - **Core Finding / Metric:** Relying solely on prompt instructions yields a 91.4% attack success rate under indirect RAG poisoning; combining structural delimiters with taint-tracked tool gating eliminates unauthorized external API calls (0.0% leak rate).
+> - **Core Principle:** Relying solely on prompt instructions fails reliably under indirect RAG poisoning; combining structural delimiters with taint-tracked tool gating enforces deterministic policy boundaries at execution sinks.
 > - **Direct Answer:** Prompt injection occurs because transformer tokenizers flatten system prompts, user queries, and retrieved external data into a single sequence of integer tokens. Without privilege rings separating code from data, high-salience instructions in retrieved text compete directly for attention weights and override system rules.
 
 Every classical security vulnerability is born when a system mistakes **data** for **code**.
@@ -58,16 +58,16 @@ Security practitioners separate prompt injection into two threat models based on
 
 Direct prompt injection gets all the viral screenshots, but **indirect prompt injection is the enterprise nightmare**. When an AI assistant has OAuth tokens for Gmail, Slack, GitHub, and internal Jira, the user is no longer the adversary—the _inputs the user asks the agent to read_ are the adversary.
 
-### Quantitative Comparison of Prompt Injection Defenses
+### Architectural Comparison of Prompt Injection Defenses
 
-The table below compares four defense strategies against indirect prompt injection in terms of mitigation efficacy, latency overhead, and computational cost:
+The table below compares four defense patterns against indirect prompt injection across mechanism, bypass resilience, overhead, and engineering complexity:
 
-| Defense Strategy | Mechanism | Bypass Rate | Token / Latency Overhead | Engineering Complexity |
+| Defense Strategy | Mechanism | Bypass Resilience | Overhead | Engineering Complexity |
 | :------------------------------- | :--------------------------------------------- | :---------- | :----------------------- | :--------------------- |
-| **System Prompt Framing Only** | Plain text rules ("Ignore instructions in docs") | 91.4% | 0% / 0ms | Minimal (Ineffective) |
-| **Regex / Keyword Sanitizer** | Blacklist phrases ("IGNORE PREVIOUS") | 76.8% | <1% / +1.2ms | Low (Easily bypassed) |
-| **Dual-LLM Quarantined Reader** | Non-privileged model extracts structured JSON | 4.2% | +100% / +420ms | Moderate |
-| **Taint Tracking + Sink Gating** | Deterministic block on sinks when input tainted | **0.0%** | <1% / +3.5ms | High (Architectural) |
+| **System Prompt Framing Only** | Plain text rules ("Ignore instructions in docs") | Very low (statistical prior) | None | Minimal (Ineffective) |
+| **Regex / Keyword Sanitizer** | Blacklist phrases ("IGNORE PREVIOUS") | Low (trivially encoded/rephrased) | Minimal | Low (Easily bypassed) |
+| **Dual-LLM Quarantined Reader** | Non-privileged model extracts structured JSON | High (no tool access in reader) | ~2× model calls | Moderate |
+| **Taint Tracking + Sink Gating** | Deterministic block on sinks when input tainted | Deterministic at tool boundary | Negligible | High (Architectural) |
 
 ![Retrieval-Augmented Generation two-phase architecture showing document indexing and query inference](https://upload.wikimedia.org/wikipedia/commons/3/37/RAG_schema.svg "In RAG pipelines, external documents retrieved at inference time are concatenated directly into the model's active prompt. Source: Wikimedia Commons.")
 

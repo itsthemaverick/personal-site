@@ -1095,6 +1095,10 @@ function loadAboutContent() {
   return readMarkdownFile(path.join(CONTENT_DIR, 'about.md'));
 }
 
+function loadAcademicsContent() {
+  return readMarkdownFile(path.join(CONTENT_DIR, 'academics.md')).data;
+}
+
 function loadResumeContent() {
   return readMarkdownFile(path.join(CONTENT_DIR, 'resume.md')).data;
 }
@@ -1252,8 +1256,8 @@ function buildFallbackProjectsPayload(site, projects) {
     syncedAt: new Date().toISOString(),
     user: {
       login: username,
-      name: `${site.name} Patil`,
-      bio: `Developing since ${site.computingSince || 2018}`,
+      name: site.name,
+      bio: site.role || `Developing since ${site.computingSince || 2018}`,
       avatarUrl: '/images/me.jpg',
       htmlUrl: profileUrl,
       publicRepos: repos.length,
@@ -1417,7 +1421,7 @@ async function buildInitialProjectsPayload(site, projects) {
     syncedAt: new Date(nowMs).toISOString(),
     user: {
       login: rawUser.login || username,
-      name: rawUser.name || `${site.name} Patil`,
+      name: rawUser.name || site.name,
       bio: rawUser.bio ?? null,
       avatarUrl: rawUser.avatar_url || '/images/me.jpg',
       htmlUrl: rawUser.html_url || `https://github.com/${username}`,
@@ -1462,9 +1466,9 @@ async function fetchStatsRepoCounts(sourceRepo) {
   }
   return {
     fetched: false,
-    stargazers_count: 1695,
-    subscribers_count: 23,
-    forks: 978,
+    stargazers_count: 0,
+    subscribers_count: 0,
+    forks: 0,
   };
 }
 
@@ -1489,11 +1493,10 @@ function countSourceLines() {
    ========================================================================== */
 
 function buildSiteSchemaNodes(site, resume) {
-  const siteUrl = String(site.siteUrl || 'https://itsthemaverick.github.io').replace(/\/$/, '');
+  const siteUrl = String(site.siteUrl || 'https://maverick.is-cool.dev').replace(/\/$/, '');
   const homeUrl = `${siteUrl}/`;
   const personId = `${siteUrl}/#person`;
   const websiteId = `${siteUrl}/#website`;
-  const current = currentPosition(resume.work || []);
   const [givenName, ...familyParts] = String(site.name).split(' ');
   const familyName = familyParts.join(' ');
   const socialLinks = (site.profiles || [])
@@ -1506,7 +1509,7 @@ function buildSiteSchemaNodes(site, resume) {
     url: `${siteUrl}/images/me.jpg`,
     width: 640,
     height: 640,
-    caption: `${site.name} — AI & Machine Learning Engineer`,
+    caption: `${site.name} — Software, Systems & Security Engineering`,
   });
 
   return [
@@ -1514,8 +1517,8 @@ function buildSiteSchemaNodes(site, resume) {
       '@type': 'WebSite',
       '@id': websiteId,
       url: homeUrl,
-      name: `${site.name} | AI & ML Engineer`,
-      alternateName: ['itsthemaverick.github.io', 'itsthemaverick', site.name],
+      name: `${site.name} | Software, Systems & Security`,
+      alternateName: ['maverick.is-cool.dev', 'itsthemaverick', site.name],
       description: site.siteDescription,
       inLanguage: 'en-US',
       publisher: { '@id': personId },
@@ -1530,7 +1533,7 @@ function buildSiteSchemaNodes(site, resume) {
       url: homeUrl,
       image: portrait('person-image'),
       description: site.siteDescription,
-      jobTitle: current ? current.position : 'AI & Machine Learning Engineer',
+      jobTitle: site.role || 'Undergraduate Software Engineer',
       email: site.email,
       sameAs: [
         ...socialLinks,
@@ -1538,26 +1541,16 @@ function buildSiteSchemaNodes(site, resume) {
         'https://www.linkedin.com/in/yashraj-bhogade',
       ].filter((v, i, a) => a.indexOf(v) === i),
       knowsAbout: [
-        'Artificial Intelligence',
-        'Machine Learning',
-        'Neural Network Architecture',
-        'Forward Propagation and Backpropagation in C',
-        'AI Red Teaming & Adversarial Robustness',
-        'Prompt Injection Defense',
-        'Agentic AI Workflows',
+        'Software Engineering',
         'Systems Programming in C',
-        'Computer Security',
+        'Computer Networking',
+        'Application and Network Security',
+        'Linux Operating Systems',
+        'Backend Engineering in Python',
+        'Machine Learning Fundamentals',
+        'AI Security and Adversarial Testing',
       ],
-      ...(current
-        ? {
-            worksFor: {
-              '@type': 'Organization',
-              name: current.name,
-              url: current.url,
-            },
-          }
-        : {}),
-      alumniOf: (resume.degrees || []).map((d) => ({
+      affiliation: (resume.degrees || []).map((d) => ({
         '@type': 'CollegeOrUniversity',
         name: d.school,
         url: d.link,
@@ -1600,7 +1593,7 @@ function renderContactIcons(site, { includeEmail = true, labelled = false } = {}
 function renderPortrait(site, depth, width, height, priority = false) {
   const loading = priority ? 'eager' : 'lazy';
   const fetchPrio = priority ? ' fetchpriority="high"' : '';
-  const altText = `${site.name}, AI & Machine Learning Engineer and B.Tech student in Pune`;
+  const altText = `${site.name}, B.Tech AI & Data Science undergraduate in Pune`;
   return `<span class="portrait"><img src="${escapeHtml(hrefFor(depth, '/images/me.jpg'))}" alt="${escapeHtml(altText)}" width="${width}" height="${height}" loading="${loading}"${fetchPrio} decoding="async"></span>`;
 }
 
@@ -1666,7 +1659,6 @@ function renderHeaderAndMenu(site, currentPath, depth) {
 }
 
 function renderFooter(site, resume, depth) {
-  const current = currentPosition(resume.work || []);
   const year = new Date().getFullYear();
   const linksHtml = (site.footerLinks || [])
     .map((l) => `<a href="${escapeHtml(hrefFor(depth, l.path))}">${escapeHtml(l.label)}</a>`)
@@ -1680,7 +1672,7 @@ function renderFooter(site, resume, depth) {
       </a>
       <div class="footer-info">
         <span class="footer-name">${escapeHtml(smartQuotes(site.name))}</span>
-        ${current ? `<p class="footer-role">${escapeHtml(`${current.position} at ${current.name}`)}</p>` : ''}
+        <p class="footer-role">B.Tech AI &amp; Data Science · Systems &amp; Security Engineering</p>
         <p class="footer-copyright">&copy; ${year} · <a href="https://github.com/${escapeHtml(site.sourceRepository || 'itsthemaverick/personal-site')}" target="_blank" rel="noopener noreferrer">Source<span class="sr-only"> (opens in new tab)</span></a></p>
       </div>
     </div>
@@ -1717,7 +1709,7 @@ function renderDocument({
   const siteUrl = String(site.siteUrl || 'https://itsthemaverick.github.io').replace(/\/$/, '');
   const fullTitle = title
     ? (title.includes(site.name) ? title : `${title} | ${site.name}`)
-    : `${site.name} | AI & ML Engineer`;
+    : `${site.name} | Software, Systems & Security`;
   const canonicalUrl = canonicalPath ? `${siteUrl}${canonicalPath}` : null;
   const shareImg = ogImageUrl || `${siteUrl}/og.png`;
 
@@ -1804,16 +1796,16 @@ function buildHomePage(site, allBlogItems) {
   const heroHtml = `<section class="hero">
   <div class="hero-grid">
     <div class="hero-primary">
-      <p class="hero-kicker">Artificial Intelligence &amp; Data Science</p>
+      <p class="hero-kicker">Software, Systems &amp; Security Engineering</p>
       <h1 class="hero-title"><span class="hero-name">${escapeHtml(smartQuotes(site.name))}</span></h1>
       <p class="hero-tagline">
-        I’m an ${escapeHtml(site.role)} at <span class="hero-highlight">${escapeHtml(site.employer)}</span>, working on ${escapeHtml(site.focus)}.
+        Undergraduate software engineer building <span class="hero-highlight">local-network tools</span>, <span class="hero-highlight">deterministic pipelines</span>, and systems code in C and Python.
       </p>
       <p class="hero-summary">
-        I build machine learning systems, explore agentic AI workflows, and investigate neural computation from scratch. B.Tech student in AI &amp; Data Science at Dr. D. Y. Patil Institute of Technology, Pune.
+        ${escapeHtml(smartQuotes(site.heroSummary))}
       </p>
       <div class="hero-cta">
-        <a href="${escapeHtml(hrefFor(0, '/about/'))}" class="button">About me</a>
+        <a href="${escapeHtml(hrefFor(0, '/projects/'))}" class="button">View projects</a>
         <a href="${escapeHtml(hrefFor(0, '/resume/'))}" class="hero-resume-link">View resume</a>
       </div>
     </div>
@@ -1849,7 +1841,7 @@ function buildHomePage(site, allBlogItems) {
       '@type': 'ProfilePage',
       '@id': `${siteUrl}/#webpage`,
       url: `${siteUrl}/`,
-      name: `${site.name} | AI & ML Engineer`,
+      name: `${site.name} | Software, Systems & Security`,
       isPartOf: { '@id': `${siteUrl}/#website` },
       inLanguage: 'en-US',
       mainEntity: { '@id': `${siteUrl}/#person` },
@@ -1857,7 +1849,7 @@ function buildHomePage(site, allBlogItems) {
   ];
 
   return {
-    title: 'AI & ML Engineer - Neural Systems',
+    title: 'Software, Systems & Security Engineering',
     description: site.siteDescription,
     canonicalPath: '/',
     currentPath: '/',
@@ -1947,7 +1939,7 @@ function buildAboutPage(site, aboutDoc) {
   ];
 
   return {
-    title: 'About - AI & Systems Architecture',
+    title: 'About - Software, Systems & Security',
     description: aboutDoc.data.description,
     canonicalPath: '/about/',
     currentPath: '/about/',
@@ -1957,6 +1949,154 @@ function buildAboutPage(site, aboutDoc) {
   <header class="about-header"><h1 class="page-title">About</h1></header>
   <article class="about-content">${introHtml}${sectionNavHtml}${sectionsHtml}</article>
 </section>`,
+  };
+}
+
+function buildAcademicsPage(site, academics) {
+  const siteUrl = String(site.siteUrl).replace(/\/$/, '');
+  const pageUrl = `${siteUrl}/academics/`;
+  const degree = academics.degree || {};
+  const gpaMetrics = academics.gpaMetrics || [];
+  const coursework = academics.coursework || [];
+  const patent = academics.patent || null;
+  const achievements = academics.achievements || [];
+
+  const navSections = [
+    { id: 'degree', title: 'Degree' },
+    { id: 'gpa', title: 'GPA' },
+    { id: 'coursework', title: 'Coursework' },
+    { id: 'milestones', title: 'Patent & Competitions' },
+  ];
+
+  const gpaRowsHtml = gpaMetrics
+    .map(
+      (m) => `<tr role="row"><th scope="row" role="rowheader" class="stat-table-label">${escapeHtml(smartQuotes(m.label))}</th><td role="cell" class="stat-table-value">${escapeHtml(String(m.value))}</td></tr>`,
+    )
+    .join('');
+
+  const courseItemsHtml = coursework
+    .flatMap((group) =>
+      (group.subjects || []).map(
+        (subj) => `<li class="course-container"><div class="course-row"><span class="course-number">${escapeHtml(group.area)}</span><span class="sr-only">: </span><span class="course-name">${escapeHtml(smartQuotes(subj))}</span></div></li>`,
+      ),
+    )
+    .join('');
+
+  const milestonesHtml = [
+    ...(patent
+      ? [
+          `<li><div class="project-entry">
+  <div class="project-entry-meta">
+    <span class="project-dates">Patent Application</span>
+    <span class="project-entry-role">Under examination</span>
+  </div>
+  <div class="project-entry-body">
+    <h3 class="project-entry-title">${escapeHtml(smartQuotes(patent.title))}</h3>
+    <p class="project-entry-desc">${escapeHtml(smartQuotes(patent.details))}</p>
+  </div>
+</div></li>`,
+        ]
+      : []),
+    ...achievements.map(
+      (ach) => `<li><div class="project-entry">
+  <div class="project-entry-meta">
+    <span class="project-dates"><time datetime="${escapeHtml(ach.date)}">${escapeHtml(formatMonthYear(ach.date))}</time></span>
+  </div>
+  <div class="project-entry-body">
+    <h3 class="project-entry-title">${escapeHtml(smartQuotes(ach.title))}</h3>
+    <p class="project-entry-desc">${escapeHtml(smartQuotes(ach.detail))}</p>
+  </div>
+</div></li>`,
+    ),
+  ].join('\n');
+
+  const mainHtml = `<section class="resume-page">
+  <header class="resume-header">
+    <h1 class="page-title">Academics</h1>
+    <p class="resume-summary">${escapeHtml(smartQuotes(academics.subtitle || ''))}</p>
+  </header>
+
+  <nav class="section-nav resume-nav" data-section-nav aria-label="Academics sections">
+    <div class="section-nav-row">
+      ${navSections
+        .map(
+          (s, idx) =>
+            `<a href="#${s.id}" class="section-nav-link${idx === 0 ? ' active' : ''}"${idx === 0 ? ' aria-current="true"' : ''}>${escapeHtml(s.title)}</a>`,
+        )
+        .join('')}
+    </div>
+  </nav>
+
+  <div class="resume-content">
+    <section id="degree" class="resume-section">
+      <div class="education">
+        <div class="section-header"><h2 class="section-heading">Degree</h2></div>
+        <article class="degree-container">
+          <header>
+            <h3 class="degree">${escapeHtml(smartQuotes(degree.title || ''))}</h3>
+            <p class="school"><a href="${escapeHtml(degree.institutionUrl || 'https://dypvp.edu.in')}" target="_blank" rel="noopener noreferrer">${escapeHtml(smartQuotes(degree.institution || ''))}</a></p>
+            <p class="resume-note">${escapeHtml(smartQuotes(degree.university || ''))} · Expected graduation: <time datetime="${escapeHtml(String(degree.expectedGraduation || '2029'))}">${escapeHtml(String(degree.expectedGraduation || '2029'))}</time></p>
+          </header>
+        </article>
+      </div>
+    </section>
+
+    <section id="gpa" class="resume-section">
+      <div class="section-header"><h2 class="section-heading">Academic performance</h2></div>
+      <div class="stat-table-frame">
+        <table class="stat-table" role="table">
+          <thead class="sr-only" role="rowgroup">
+            <tr role="row"><th scope="col" role="columnheader">Metric</th><th scope="col" role="columnheader">GPA</th></tr>
+          </thead>
+          <tbody role="rowgroup">${gpaRowsHtml}</tbody>
+        </table>
+      </div>
+    </section>
+
+    <section id="coursework" class="resume-section">
+      <div class="courses">
+        <div class="section-header"><h2 class="section-heading">Core coursework</h2></div>
+        <ul class="course-list">${courseItemsHtml}</ul>
+      </div>
+    </section>
+
+    <section id="milestones" class="resume-section">
+      <div class="section-header"><h2 class="section-heading">Patent &amp; academic competitions</h2></div>
+      <ol class="projects-register">${milestonesHtml}</ol>
+    </section>
+  </div>
+</section>`;
+
+  const pageNodes = [
+    {
+      '@type': 'WebPage',
+      '@id': `${pageUrl}#webpage`,
+      url: pageUrl,
+      name: `Academics — ${site.name}`,
+      isPartOf: { '@id': `${siteUrl}/#website` },
+      inLanguage: 'en-US',
+      description: academics.description,
+      breadcrumb: { '@id': `${pageUrl}#breadcrumb` },
+      about: { '@id': `${siteUrl}/#person` },
+    },
+    {
+      '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: `${siteUrl}/` },
+        { '@type': 'ListItem', position: 2, name: 'Academics', item: pageUrl },
+      ],
+    },
+  ];
+
+  return {
+    title: 'Academics - B.Tech AI & DS, GPA & Coursework',
+    description: academics.description,
+    canonicalPath: '/academics/',
+    currentPath: '/academics/',
+    depth: 1,
+    pageSchemaNodes: pageNodes,
+    mainHtml,
   };
 }
 
@@ -1980,12 +2120,15 @@ function tierFor(job, positions) {
 }
 
 function groupSkills(skills) {
-  const names = [...new Set(skills.flatMap((s) => s.category || []))].sort();
-  return names.map((name) => ({
+  const orderedNames = [];
+  for (const s of skills) {
+    for (const cat of s.category || []) {
+      if (!orderedNames.includes(cat)) orderedNames.push(cat);
+    }
+  }
+  return orderedNames.map((name) => ({
     name,
-    skills: skills
-      .filter((s) => (s.category || []).includes(name))
-      .sort((a, b) => b.competency - a.competency || a.title.localeCompare(b.title, 'en')),
+    skills: skills.filter((s) => (s.category || []).includes(name)),
   }));
 }
 
@@ -2012,6 +2155,9 @@ function buildResumePage(site, resume) {
         job.highlights && job.highlights.length > 0
           ? `<ul class="points">${job.highlights.map((h) => `<li>${escapeHtml(smartQuotes(h))}</li>`).join('')}</ul>`
           : '';
+      const companyHtml = job.url
+        ? `<a href="${escapeHtml(job.url)}" target="_blank" rel="noopener noreferrer" class="job-company">${escapeHtml(smartQuotes(job.name))}</a>`
+        : `<span class="job-company">${escapeHtml(smartQuotes(job.name))}</span>`;
 
       return `<article class="jobs-container jobs-container--${tier}${isCurrent ? ' jobs-container--current' : ''}">
   <p class="daterange">
@@ -2025,7 +2171,7 @@ function buildResumePage(site, resume) {
   <div class="job-body">
     <header>
       <h3>
-        <a href="${escapeHtml(job.url)}" class="job-company">${escapeHtml(smartQuotes(job.name))}</a>
+        ${companyHtml}
         <span class="sr-only">, </span>
         <span class="job-position">${escapeHtml(smartQuotes(job.position))}</span>
       </h3>
@@ -2042,18 +2188,17 @@ function buildResumePage(site, resume) {
       (deg) => `<article class="degree-container">
   <header>
     <h3 class="degree">${escapeHtml(smartQuotes(deg.degree))}</h3>
-    <p class="school"><a href="${escapeHtml(deg.link)}">${escapeHtml(smartQuotes(deg.school))}</a>, <time datetime="${escapeHtml(deg.year)}">${escapeHtml(deg.year)}</time></p>
+    <p class="school"><a href="${escapeHtml(deg.link)}">${escapeHtml(smartQuotes(deg.school))}</a>, Expected <time datetime="${escapeHtml(deg.year)}">${escapeHtml(deg.year)}</time></p>
   </header>
 </article>`,
     )
     .join('\n');
 
   const skillGroups = groupSkills(resume.skills || []);
-  const hasFamiliar = (resume.skills || []).some((s) => s.competency < 4);
   const skillsHtml = `<div class="skills">
   <div class="section-header"><h2 class="section-heading">Skills</h2></div>
   <p class="resume-note skill-tier-legend">
-    Strongest first.${hasFamiliar ? '<span class="skill-tier-legend-tone" aria-hidden="true"> Fainter tags mark familiarity, not working knowledge.</span>' : ''}
+    Grouped by domain. Language proficiency is stated explicitly; frameworks and tools reflect project usage.
   </p>
   <div class="skill-groups">
     ${skillGroups
@@ -2062,11 +2207,7 @@ function buildResumePage(site, resume) {
       <h3 class="skill-group-title">${escapeHtml(g.name)}</h3>
       <ul class="skill-tags">
         ${g.skills
-          .map((sk) => {
-            const tier = sk.competency >= 5 ? 'deep' : sk.competency >= 4 ? 'working' : 'familiar';
-            const desc = tier === 'deep' ? 'deep knowledge' : tier === 'working' ? 'working knowledge' : 'familiarity';
-            return `<li class="skill-tag skill-tag--${tier}">${escapeHtml(sk.title)}<span class="sr-only">, ${desc}</span></li>`;
-          })
+          .map((sk) => `<li class="skill-tag">${escapeHtml(sk.title)}</li>`)
           .join('')}
       </ul>
     </div>`,
@@ -2075,16 +2216,17 @@ function buildResumePage(site, resume) {
   </div>
 </div>`;
 
-  const coursesSorted = [...(resume.courses || [])].sort(
-    (a, b) => b.university.localeCompare(a.university) || a.number.localeCompare(b.number),
-  );
+  const coursesSorted = [...(resume.courses || [])];
   const coursesHtml = `<div class="courses">
   <div class="section-header"><h2 class="section-heading">Selected courses</h2></div>
   <ul class="course-list">
     ${coursesSorted
-      .map(
-        (c) => `<li class="course-container"><a href="${escapeHtml(c.link)}"><span class="course-number">${escapeHtml(c.number)}</span><span class="sr-only">: </span><span class="course-name">${escapeHtml(smartQuotes(c.title))}</span></a></li>`,
-      )
+      .map((c) => {
+        const inner = `<span class="course-number">${escapeHtml(c.number)}</span><span class="sr-only">: </span><span class="course-name">${escapeHtml(smartQuotes(c.title))}</span>`;
+        return c.link
+          ? `<li class="course-container"><a href="${escapeHtml(c.link)}">${inner}</a></li>`
+          : `<li class="course-container"><div class="course-row">${inner}</div></li>`;
+      })
       .join('')}
   </ul>
 </div>`;
@@ -2168,7 +2310,7 @@ function buildResumePage(site, resume) {
   ];
 
   return {
-    title: 'Resume - Experience & Education',
+    title: 'Resume - Experience, Skills & Education',
     description: resume.description,
     canonicalPath: '/resume/',
     currentPath: '/resume/',
@@ -2181,18 +2323,63 @@ function buildResumePage(site, resume) {
 
 function buildProjectsPage(site, projects, initialPayload) {
   const siteUrl = String(site.siteUrl).replace(/\/$/, '');
-  const shipped = projects.filter((p) => p.status !== 'archive');
+  const featuredProjects = projects
+    .filter((p) => p.featured === true)
+    .sort((a, b) => (a.priority ?? 99) - (b.priority ?? 99));
   const orgProjects = projects.filter((p) => !p.sourceRepository);
   const pageTitle = 'Projects';
-  const desc = `Live GitHub repositories and selected work from ${site.name} — ${shipped
-    .slice(0, 3)
-    .map((p) => p.title)
-    .join(', ')} — synced dynamically from GitHub.`;
+  const desc = 'Open-source software and systems projects by Yashraj Bhogade: LocalDrop local-network file transfer, Deepreach Engine, and C neural network work.';
 
   const initialJson = JSON.stringify({
     payload: initialPayload,
+    featuredProjects,
     organizationProjects: orgProjects,
   }).replace(/</g, '\\u003c');
+
+  const preRenderedFeatured = featuredProjects
+    .map((project) => {
+      const specs = [
+        ['Problem', project.problem],
+        ['Solution', project.solution],
+        ['Contribution', project.contribution],
+        ['Engineering decisions', project.decisions],
+        ['Outcomes', project.results],
+      ]
+        .filter(([, val]) => Boolean(val))
+        .map(
+          ([label, val]) =>
+            `<p class="project-spec-row"><span class="project-spec-label">${escapeHtml(label)}:</span>${escapeHtml(smartQuotes(val))}</p>`,
+        )
+        .join('');
+      const techTags = Array.isArray(project.tech)
+        ? `<div class="project-entry-tech">${project.tech.map((t) => `<span class="tech-tag">${escapeHtml(t)}</span>`).join('')}</div>`
+        : '';
+      const actions = [
+        project.sourceRepository || project.link
+          ? `<a href="${escapeHtml(project.sourceRepository || project.link)}" target="_blank" rel="noopener noreferrer" class="gh-action-link">Repository ↗</a>`
+          : '',
+        project.demoUrl
+          ? `<a href="${escapeHtml(project.demoUrl)}" target="_blank" rel="noopener noreferrer" class="gh-action-link">Release &amp; site ↗</a>`
+          : '',
+      ]
+        .filter(Boolean)
+        .join('');
+
+      return `<li><article class="project-entry${project.ongoing ? ' project-entry--live' : ''}">
+  <div class="project-entry-meta">
+    <span class="project-dates">${renderDateSpan({ date: project.date, endDate: project.endDate, ongoing: Boolean(project.ongoing) })}</span>
+    ${project.subtitle ? `<span class="project-entry-role">${escapeHtml(smartQuotes(project.subtitle))}</span>` : ''}
+  </div>
+  <div class="project-entry-body">
+    <h3 class="project-entry-title"><a href="${escapeHtml(project.link || project.sourceRepository)}" target="_blank" rel="noopener noreferrer" class="gh-repo-link">${escapeHtml(smartQuotes(project.title))}<span class="project-entry-external" aria-hidden="true">↗</span></a></h3>
+    <p class="project-entry-desc">${escapeHtml(smartQuotes(project.desc))}</p>
+    ${specs ? `<div class="project-entry-specs">${specs}</div>` : ''}
+    ${techTags}
+    ${actions ? `<div class="gh-repo-actions">${actions}</div>` : ''}
+  </div>
+</article></li>`;
+    })
+    .join('');
 
   // Pre-render static noscript-compatible initial list inside `.gh-projects-shell` so content shows immediately before JS executes
   const preRenderedRepos = (initialPayload.repos || [])
@@ -2253,10 +2440,21 @@ function buildProjectsPage(site, projects, initialPayload) {
   const mainHtml = `<div class="projects-page">
   <header class="projects-header">
     <h1 class="page-title">${pageTitle}</h1>
-    <p class="page-subtitle">Live public repositories synced from GitHub alongside team, research, and event work.</p>
+    <p class="page-subtitle">Selected systems and software engineering work alongside live public repositories synced from GitHub.</p>
   </header>
   <script id="gh-initial-data" type="application/json">${initialJson}</script>
   <div class="gh-projects-shell" data-gh-projects>
+    ${
+      featuredProjects.length > 0
+        ? `<section class="projects-group" aria-labelledby="projects-featured">
+      <div class="section-header">
+        <h2 id="projects-featured" class="section-heading">Featured engineering projects</h2>
+        <p class="section-header-meta">${featuredProjects.length} selected</p>
+      </div>
+      <ol class="projects-register">${preRenderedFeatured}</ol>
+    </section>`
+        : ''
+    }
     <section class="projects-group" aria-labelledby="projects-repositories">
       <div class="section-header">
         <h2 id="projects-repositories" class="section-heading">GitHub repositories</h2>
@@ -2268,8 +2466,8 @@ function buildProjectsPage(site, projects, initialPayload) {
 </div>`;
 
   return {
-    title: 'AI & ML Projects - Code & Systems',
-    description: 'Explore open-source AI software and machine learning projects by Yashraj Bhogade, including neural networks in C, agentic systems, and security tools.',
+    title: 'Projects - Systems, Networking & Software',
+    description: desc,
     canonicalPath: '/projects/',
     currentPath: '/projects/',
     depth: 1,
@@ -2346,8 +2544,8 @@ function buildBlogIndexPage(site, allItems) {
   ];
 
   return {
-    title: 'Technical Blog & AI Deep Dives',
-    description: 'In-depth technical articles on neural networks in C, AI red teaming, prompt injection defenses, and secure Linux environments by Yashraj Bhogade.',
+    title: 'Technical Writing & Systems Notes',
+    description: 'Technical articles on systems programming in C, local-network software engineering, Linux security isolation, and adversarial AI robustness.',
     canonicalPath: '/writing/',
     currentPath: '/writing/',
     depth: 1,
@@ -2522,22 +2720,22 @@ function buildSpeakingPage(site, speaking) {
   const appearances = speaking.appearances || [];
 
   const rows = appearances
-    .map(
-      (a) => `<li>
-  <a class="project-entry" href="${escapeHtml(a.link)}" target="_blank" rel="noopener noreferrer">
-    <div class="project-entry-meta">
+    .map((a) => {
+      const inner = `<div class="project-entry-meta">
       <span class="project-dates"><time datetime="${escapeHtml(a.date)}">${escapeHtml(formatMonthYear(a.date))}</time></span>
       <span class="project-entry-role">${escapeHtml(a.format)}</span>
       <span class="project-entry-role">${escapeHtml(a.place)}</span>
     </div>
     <div class="project-entry-body">
-      <h3 class="project-entry-title">${escapeHtml(smartQuotes(a.title))}<span class="project-entry-external" aria-hidden="true">↗</span></h3>
+      <h3 class="project-entry-title">${escapeHtml(smartQuotes(a.title))}${a.link ? '<span class="project-entry-external" aria-hidden="true">↗</span>' : ''}</h3>
       <p class="project-entry-desc">${escapeHtml(smartQuotes(a.desc))}</p>
-      <span class="sr-only"> (opens in a new tab)</span>
-    </div>
-  </a>
-</li>`,
-    )
+      ${a.link ? '<span class="sr-only"> (opens in a new tab)</span>' : ''}
+    </div>`;
+      if (a.link) {
+        return `<li>\n  <a class="project-entry" href="${escapeHtml(a.link)}" target="_blank" rel="noopener noreferrer">\n    ${inner}\n  </a>\n</li>`;
+      }
+      return `<li>\n  <div class="project-entry">\n    ${inner}\n  </div>\n</li>`;
+    })
     .join('\n');
 
   const pageNodes = [
@@ -2565,7 +2763,7 @@ function buildSpeakingPage(site, speaking) {
   const collabHtml = renderInlineMarkdown(speaking.collaborationText || '', { depth: 1 });
 
   return {
-    title: 'Speaking, Hackathons & Tech Demos',
+    title: 'Competitions, Pitches & Technical Events',
     description: speaking.description,
     canonicalPath: '/speaking/',
     currentPath: '/speaking/',
@@ -2577,11 +2775,11 @@ function buildSpeakingPage(site, speaking) {
     <p class="page-subtitle page-prose">${escapeHtml(smartQuotes(speaking.subtitle))}</p>
   </header>
   <section class="projects-group" aria-labelledby="speaking-public">
-    <div class="section-header"><h2 id="speaking-public" class="section-heading">Presentations &amp; Pitches</h2></div>
+    <div class="section-header"><h2 id="speaking-public" class="section-heading">Competitions &amp; Pitches</h2></div>
     <ol class="projects-register">${rows}</ol>
   </section>
   <section class="projects-group" aria-labelledby="speaking-private">
-    <div class="section-header"><h2 id="speaking-private" class="section-heading">${escapeHtml(speaking.collaborationTitle || 'Collaborations & Events')}</h2></div>
+    <div class="section-header"><h2 id="speaking-private" class="section-heading">${escapeHtml(speaking.collaborationTitle || 'Technical Teaching & Community')}</h2></div>
     <p class="page-prose">${collabHtml}</p>
   </section>
 </div>`,
@@ -2626,12 +2824,9 @@ function buildStatsPage(site, repoCounts, lineCount) {
 
   const personalRows = [
     { label: 'Current age', valueHtml: ageValueHtml },
-    {
-      label: 'Countries visited',
-      valueHtml: escapeHtml(String(site.countriesVisited ?? 1)),
-      link: 'https://www.google.com/maps/d/embed?mid=1iBBTscqateQ93pWFVfHCUZXoDu8&z=2',
-    },
     { label: 'Current city', valueHtml: escapeHtml(site.currentCity) },
+    { label: 'Degree', valueHtml: 'B.Tech AI &amp; DS (2029)', link: hrefFor(1, '/academics/') },
+    { label: 'Cumulative GPA', valueHtml: '~9.61 (Sem 1–2)', link: hrefFor(1, '/academics/') },
   ];
 
   const siteRows = [
@@ -2643,7 +2838,7 @@ function buildStatsPage(site, repoCounts, lineCount) {
       valueHtml: escapeHtml(lineCount.toLocaleString('en-US')),
       link: repoUrl,
     },
-    { label: 'Number of spoons', valueHtml: '0' },
+    { label: 'Runtime dependencies', valueHtml: '0' },
   ];
 
   const pageNodes = [
@@ -2727,8 +2922,8 @@ function buildContactPage(site, contact) {
   ];
 
   return {
-    title: 'Contact - Engineering Collaboration',
-    description: contact.description || `Get in touch with ${site.name} for AI & ML engineering collaborations, research opportunities, or technical inquiries.`,
+    title: 'Contact - Internships & Engineering Work',
+    description: contact.description || `Contact ${site.name} regarding software engineering internships, systems or security collaboration, and open-source software projects.`,
     canonicalPath: '/contact/',
     currentPath: '/contact/',
     depth: 1,
@@ -2840,7 +3035,7 @@ function buildResumeJson(site, resume) {
   const work = sortPositions(resume.work || []).map((p) => ({
     name: p.name,
     position: p.position,
-    url: p.url,
+    ...(p.url ? { url: p.url } : {}),
     startDate: p.startDate,
     ...(p.endDate ? { endDate: p.endDate } : {}),
     ...(p.summary ? { summary: toPlain(p.summary) } : {}),
@@ -2895,6 +3090,7 @@ function buildSitemapXml(site, localPosts) {
   const hints = {
     '/': { changefreq: 'monthly', priority: '1.0' },
     '/about/': { changefreq: 'monthly', priority: '0.8' },
+    '/academics/': { changefreq: 'monthly', priority: '0.8' },
     '/resume/': { changefreq: 'monthly', priority: '0.8' },
     '/projects/': { changefreq: 'weekly', priority: '0.9' },
     '/writing/': { changefreq: 'weekly', priority: '0.9' },
@@ -2902,7 +3098,7 @@ function buildSitemapXml(site, localPosts) {
     '/stats/': { changefreq: 'weekly', priority: '0.5' },
     '/contact/': { changefreq: 'yearly', priority: '0.6' },
   };
-  const routePaths = ['/', '/about/', '/resume/', '/projects/', '/writing/', '/speaking/', '/stats/', '/contact/'];
+  const routePaths = ['/', '/about/', '/academics/', '/resume/', '/projects/', '/writing/', '/speaking/', '/stats/', '/contact/'];
   const today = new Date().toISOString().slice(0, 10);
   const urls = [
     ...routePaths.map((p) => {
@@ -2964,52 +3160,53 @@ Sitemap: ${siteUrl}/sitemap.xml
 }
 
 function buildLlmsTxt(site, allBlogItems, projects) {
-  const siteUrl = String(site.siteUrl || 'https://itsthemaverick.github.io').replace(/\/$/, '');
+  const siteUrl = String(site.siteUrl || 'https://maverick.is-cool.dev').replace(/\/$/, '');
 
-  return `# ${site.name} | AI & ML Engineer
+  return `# ${site.name} | Software, Systems & Security
 
-> Machine learning engineer and B.Tech researcher specializing in neural architectures from scratch in C, agentic AI workflows, and AI red teaming.
+> B.Tech Artificial Intelligence & Data Science undergraduate in Pune focused on software engineering, systems programming, computer networking, and security.
 
-${site.name} is an AI & Machine Learning Engineer focused on Neural Architectures, AI Red Teaming & Security, and Agentic AI Workflows. This document provides a machine-readable directory for Large Language Models and AI search agents to understand and navigate the site's primary resources and research.
+${site.name} is an undergraduate engineering student at Dr. D. Y. Patil Institute of Technology, Pune (affiliated with SPPU, expected graduation 2029; ~9.61 CGPA across Semesters 1–2). Primary interests span software engineering, systems programming, networking, application/infrastructure security, and AI security.
 
 ## Core Entities & Identity
 - Name: ${site.name}
 - Role/Focus: ${site.role}
 - Canonical URL: ${siteUrl}
-- Key Topics: Artificial Intelligence, Neural Networks in C, AI Red Teaming, Prompt Injection Defense, Agentic Workflows, Machine Learning
-- Affiliation: SprougHub Foundation (Project Lead / SDE & ML Intern), DevKraft (Research Intern), Dr. D. Y. Patil Institute of Technology
+- Key Topics: Software Engineering, Systems Programming in C, Computer Networking, Application Security, Deterministic Pipelines, AI Security
+- Academic Affiliation: Dr. D. Y. Patil Institute of Technology, Pune (SPPU)
 - Contact & Verification: ${site.email} | https://github.com/itsthemaverick | https://www.linkedin.com/in/yashraj-bhogade
 
 ## Essential Pages
-- [/about/](${siteUrl}/about/): Background, credentials, professional timeline, and engineering philosophy.
-- [/resume/](${siteUrl}/resume/): Formal experience, technical competencies, patent application, and education.
-- [/projects/](${siteUrl}/projects/): Production software, open-source repositories, benchmarks, and architectures.
-- [/writing/](${siteUrl}/writing/): Deep-dive technical articles, tutorials, and security write-ups.
-- [/speaking/](${siteUrl}/speaking/): Hackathon achievements, project pitches, and technical presentations.
-- [/contact/](${siteUrl}/contact/): Direct contact details and secure communications.
+- [/about/](${siteUrl}/about/): Engineering focus, background, and timeline.
+- [/academics/](${siteUrl}/academics/): B.Tech AI & Data Science degree details, Semester 1–2 GPAs (9.59, 9.64, ~9.61 CGPA), coursework, patent under examination, and competition results.
+- [/resume/](${siteUrl}/resume/): Experience, technical skills grouped by proficiency/domain, education, and coursework.
+- [/projects/](${siteUrl}/projects/): Featured engineering software (LocalDrop, Deepreach Engine, Neural Network in C) and live GitHub repositories.
+- [/writing/](${siteUrl}/writing/): Technical notes and articles on shipped software, C fundamentals, Linux isolation, and AI security.
+- [/speaking/](${siteUrl}/speaking/): EDSI 8Minutes pitch (1st place with Sansa), Smart India Hackathon 2026 institutional round (4th place after 3 rounds), and teaching/community work.
+- [/contact/](${siteUrl}/contact/): Direct email and verified social profiles.
 
-## Featured Technical Articles & Research
-- [Building a Neural Network from Scratch in C](${siteUrl}/writing/building-a-neural-network-from-scratch-in-c/): Low-level implementation of multi-layer perceptron neural networks in ANSI C with zero external ML libraries, achieving 0.12ms single-sample latency and 7.8x speedup over CPU Python.
-- [AI Red Teaming: Turning Adversarial Chaos into a Repeatable Playbook](${siteUrl}/writing/ai-red-teaming-systematic-adversarial-testing/): Systematic multi-turn adversarial testing, Crescendo escalation attacks, and automated evaluation regression gates reducing attack success rates from 92.3% to 2.4%.
-- [Prompt Injection: Inside the Broken Trust Boundary](${siteUrl}/writing/prompt-injection-breaking-the-trust-boundary/): Architectural analysis of why control and data planes collapse in transformer attention layers, direct vs. indirect RAG poisoning, and structural taint tracking defenses.
-- [Why I Chose Parrot OS Over Omarchy for Security & Systems Work](${siteUrl}/writing/why-i-chose-parrot-os-over-omarchy/): Comparative evaluation of Parrot Security OS vs Omarchy across kernel isolation, AppArmor/Firejail sandboxing, and adversarial binary analysis.
-- [Patent: Proof-Based Task Validation in Collaborative Environments](https://dypvp.edu.in): Co-inventor of patent application for proof-based task validation and adaptive contribution mechanisms with Prof. Prajakta P. Pawar.
+## Featured Technical Articles & Notes
+- [Why I Built LocalDrop: My First Shipped Software and the Full Engineering Cycle](${siteUrl}/writing/building-localdrop-my-first-shipped-software/): Engineering lifecycle of LocalDrop across PyQt5, embedded Flask/Werkzeug, adapter/firewall diagnostics, thread synchronization, testing, and Inno Setup packaging.
+- [Building a Neural Network from Scratch in C](${siteUrl}/writing/building-a-neural-network-from-scratch-in-c/): Educational walkthrough of perceptrons, forward propagation, and backpropagation in pure C without external ML frameworks.
+- [AI Red Teaming: Turning Adversarial Chaos into a Repeatable Playbook](${siteUrl}/writing/ai-red-teaming-systematic-adversarial-testing/): Threat modeling, multi-turn escalation patterns, and deterministic evaluation harnesses for LLM applications.
+- [Prompt Injection: Inside the Broken Trust Boundary](${siteUrl}/writing/prompt-injection-breaking-the-trust-boundary/): Structural analysis of direct vs. indirect prompt injection and capability-gating controls.
+- [Why I Chose Parrot OS Over Omarchy for Security & Systems Work](${siteUrl}/writing/why-i-chose-parrot-os-over-omarchy/): Comparison of Parrot Security OS and Omarchy across AppArmor/Firejail sandboxing, toolchain stability, and desktop security tooling.
 
 ## Key Open-Source Projects & Software
-- [Neural Network from Scratch in C](https://github.com/itsthemaverick/neural-network-in-c): Pure ANSI C feedforward neural network with manual forward propagation, backpropagation, and cache-optimized contiguous memory layouts.
-- [Deepreach (DevKraft)](https://devkraft.in): Agentic AI workflow system with structured guardrails and prompt engineering for autonomous company discovery and research.
-- [Project JHEP (SprougHub Foundation)](https://github.com/itsthemaverick): AI-powered Learning Management System developed by a 10-member engineering team led by Yashraj Bhogade.
-- [Credit Card Fraud Detection](https://github.com/itsthemaverick/fraud-detection): Comparative anomaly detection benchmarking Random Forest vs. Isolation Forest models with precision/recall tradeoffs.
-- [Malware Detection](https://github.com/itsthemaverick/malware-detection): Natural language processing pipeline classifying malicious code patterns using TF-IDF feature extraction and Logistic Regression.
-- [Signal-to-Strategy](https://github.com/itsthemaverick/signal-to-strategy): Supervised predictive modeling pipeline forecasting user behavior patterns to drive automated strategic interventions.
+- [LocalDrop](https://github.com/itsthemaverick/LocalDrop): Open-source Python desktop app (PyQt5 + embedded Flask/Werkzeug) for two-way local-network file transfers without internet, cloud relay, or a companion mobile app; packaged with a Windows executable and installer.
+- [Deepreach Engine](https://github.com/itsthemaverick/Deepreach-Engine): Open-source, evidence-backed corporate sponsor discovery engine using deterministic pipelines, deduplication, source provenance, FastAPI, and React—deliberately avoiding LLMs.
+- [Neural Network in C](https://github.com/itsthemaverick/Building-a-Complete-Neural-Network-from-Scratch-in-C-): Low-level learning project implementing perceptrons, sigmoid activation, loss computation, and backpropagation in pure C.
+- [Credit Card Fraud Detection](https://github.com/itsthemaverick/Credit-Card-Fraud-Detection-with-Random-Forest-vs-Isolation-Forest-Beyond-Accuracy): Comparative anomaly detection evaluating Random Forest vs. Isolation Forest tradeoffs.
+- [Malware Detection](https://github.com/itsthemaverick/Malware-detection-using-Logistic-Regression-and-TF-ID): TF-IDF and Logistic Regression classification experiments on PE features and URLs.
+- [Signal-to-Strategy](https://github.com/itsthemaverick/Signal-to-Strategy-An-End-to-End-ML-System-for-User-Behavior-Prediction): End-to-end user behavior prediction pipeline with FastAPI inference.
 
 ## Full Context Archive
-- An exhaustive, unabridged text compilation of all articles, project documentation, and technical notes is available at ${siteUrl}/llms-full.txt
+- Unabridged text compilation of pages, projects, academics, and articles: ${siteUrl}/llms-full.txt
 `;
 }
 
-function buildLlmsFullTxt(site, resume, aboutDoc, allBlogItems, localPosts, projects, speaking) {
-  const siteUrl = String(site.siteUrl || 'https://itsthemaverick.github.io').replace(/\/$/, '');
+function buildLlmsFullTxt(site, resume, academics, aboutDoc, allBlogItems, localPosts, projects, speaking) {
+  const siteUrl = String(site.siteUrl || 'https://maverick.is-cool.dev').replace(/\/$/, '');
   const lines = [];
 
   lines.push(`# ${site.name} — Full Technical Knowledge Base & LLM Context Archive\n`);
@@ -3027,26 +3224,32 @@ function buildLlmsFullTxt(site, resume, aboutDoc, allBlogItems, localPosts, proj
   lines.push(`## 2. Technical Resume & Experience\n`);
   lines.push(`### Summary`);
   lines.push(resume.summary);
-  lines.push(`\n### Professional Work Experience`);
+  lines.push(`\n### Experience`);
   for (const job of resume.work || []) {
-    lines.push(`- **${job.position}** at [${job.name}](${job.url}) (${job.startDate} to ${job.endDate || 'Present'})`);
+    lines.push(`- **${job.position}** at ${job.url ? `[${job.name}](${job.url})` : job.name} (${job.startDate} to ${job.endDate || 'Present'})`);
     if (job.summary) lines.push(`  - Summary: ${job.summary}`);
     for (const h of job.highlights || []) {
       lines.push(`  - Highlight: ${h}`);
     }
   }
 
-  lines.push(`\n### Education & Degrees`);
-  for (const deg of resume.degrees || []) {
-    lines.push(`- **${deg.degree}** in ${deg.field} — [${deg.school}](${deg.link}) (${deg.startDate} - ${deg.endDate || 'Present'})`);
+  lines.push(`\n### Academics & Education`);
+  if (academics?.degree) {
+    lines.push(`- **${academics.degree.title}** — ${academics.degree.institution} (${academics.degree.university}, Expected ${academics.degree.expectedGraduation})`);
+  }
+  for (const m of academics?.gpaMetrics || []) {
+    lines.push(`- **${m.label}**: ${m.value}`);
+  }
+  if (academics?.patent) {
+    lines.push(`- **Patent Status**: ${academics.patent.title} — ${academics.patent.status}. ${academics.patent.details}`);
   }
 
-  lines.push(`\n### Technical Skills & Competencies`);
-  for (const skill of resume.skills || []) {
-    lines.push(`- **${skill.title}**: ${skill.competencies ? skill.competencies.join(', ') : ''}`);
+  lines.push(`\n### Technical Skills`);
+  for (const group of groupSkills(resume.skills || [])) {
+    lines.push(`- **${group.name}**: ${group.skills.map((s) => s.title).join(', ')}`);
   }
 
-  lines.push(`\n### Selected University Coursework`);
+  lines.push(`\n### Core Coursework`);
   for (const course of resume.courses || []) {
     lines.push(`- ${course.number}: ${course.title} (${course.university})`);
   }
@@ -3057,11 +3260,12 @@ function buildLlmsFullTxt(site, resume, aboutDoc, allBlogItems, localPosts, proj
     if (p.subtitle) lines.push(`*Subtitle:* ${p.subtitle}`);
     if (p.link) lines.push(`*Link:* ${p.link}`);
     if (p.sourceRepository) lines.push(`*Code Repository:* ${p.sourceRepository}`);
+    if (p.demoUrl) lines.push(`*Release / Site:* ${p.demoUrl}`);
     if (p.tech) lines.push(`*Technologies:* ${p.tech.join(', ')}`);
-    if (p.body) lines.push(`\n${p.body.trim()}\n`);
+    if (p.desc) lines.push(`\n${p.desc}\n`);
   }
 
-  lines.push(`\n## 4. Speaking, Competitions & Hackathons\n`);
+  lines.push(`\n## 4. Competitions & Technical Events\n`);
   for (const s of speaking.appearances || []) {
     lines.push(`- **${s.title}** (${s.format}, ${s.date}, ${s.place}): ${s.desc}`);
     if (s.link) lines.push(`  Link: ${s.link}`);
@@ -3147,6 +3351,7 @@ async function main() {
   // 1. Load Markdown CMS
   const site = loadSiteContent();
   const aboutDoc = loadAboutContent();
+  const academics = loadAcademicsContent();
   const resume = loadResumeContent();
   const speaking = loadSpeakingContent();
   const contact = loadContactContent();
@@ -3179,6 +3384,7 @@ async function main() {
   const common = { site, resume, chromeColors, siteSchemaNodes };
   writeOut('index.html', renderDocument({ ...common, ...buildHomePage(site, allBlogItems) }));
   writeOut('about/index.html', renderDocument({ ...common, ...buildAboutPage(site, aboutDoc) }));
+  writeOut('academics/index.html', renderDocument({ ...common, ...buildAcademicsPage(site, academics) }));
   writeOut('resume/index.html', renderDocument({ ...common, ...buildResumePage(site, resume) }));
   writeOut(
     'projects/index.html',
@@ -3204,7 +3410,7 @@ async function main() {
   const siteUrl = String(site.siteUrl || 'https://itsthemaverick.github.io').replace(/\/$/, '');
   writeOut('robots.txt', buildRobotsTxt(siteUrl));
   writeOut('llms.txt', buildLlmsTxt(site, allBlogItems, projects));
-  writeOut('llms-full.txt', buildLlmsFullTxt(site, resume, aboutDoc, allBlogItems, localPosts, projects, speaking));
+  writeOut('llms-full.txt', buildLlmsFullTxt(site, resume, academics, aboutDoc, allBlogItems, localPosts, projects, speaking));
 
   const elapsed = Date.now() - started;
   console.log(

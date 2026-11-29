@@ -331,6 +331,7 @@ export function initProjects() {
   }
 
   let payload = initial.payload;
+  const featuredProjects = initial.featuredProjects || [];
   const organizationProjects = initial.organizationProjects || [];
   let syncing = false;
   let autoSync = false;
@@ -454,7 +455,7 @@ export function initProjects() {
         syncedAt: new Date(nowMs).toISOString(),
         user: {
           login: rawUser.login || GITHUB_USERNAME,
-          name: rawUser.name || 'Yashraj Bhogade Patil',
+          name: rawUser.name || 'Yashraj Bhogade',
           bio: rawUser.bio ?? null,
           avatarUrl: rawUser.avatar_url || payload.user.avatarUrl,
           htmlUrl: rawUser.html_url || GITHUB_PROFILE_URL,
@@ -602,6 +603,142 @@ export function initProjects() {
     }
   }
 
+  function renderFeaturedProject(project) {
+    const displayTitle = smartQuotes(project.title);
+
+    const dateChildren = [
+      el('time', {
+        dateTime: project.date,
+        textContent: formatMonthYear(project.date),
+      }),
+    ];
+    if (project.ongoing || project.endDate) {
+      dateChildren.push(
+        el('span', {
+          className: 'daterange-sep',
+          'aria-hidden': 'true',
+          textContent: '–',
+        }),
+        el('span', { className: 'sr-only', textContent: ' to ' }),
+        project.endDate
+          ? el('time', {
+              dateTime: project.endDate,
+              textContent: formatMonthYear(project.endDate),
+            })
+          : el('span', {
+              className: 'daterange-present',
+              textContent: 'Active',
+            }),
+      );
+    }
+
+    const specs = [
+      ['Problem', project.problem],
+      ['Solution', project.solution],
+      ['Contribution', project.contribution],
+      ['Engineering decisions', project.decisions],
+      ['Outcomes', project.results],
+    ].filter(([, val]) => Boolean(val));
+
+    const actions = [];
+    if (project.sourceRepository || project.link) {
+      actions.push(
+        el('a', {
+          href: project.sourceRepository || project.link,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'gh-action-link',
+          textContent: 'Repository ↗',
+        }),
+      );
+    }
+    if (project.demoUrl) {
+      actions.push(
+        el('a', {
+          href: project.demoUrl,
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'gh-action-link',
+          textContent: 'Release & site ↗',
+        }),
+      );
+    }
+
+    return el(
+      'article',
+      {
+        className: `project-entry ${project.ongoing ? 'project-entry--live' : ''}`,
+      },
+      [
+        el('div', { className: 'project-entry-meta' }, [
+          el('span', { className: 'project-dates' }, dateChildren),
+          project.subtitle
+            ? el('span', {
+                className: 'project-entry-role',
+                textContent: smartQuotes(project.subtitle),
+              })
+            : null,
+        ]),
+        el('div', { className: 'project-entry-body' }, [
+          el('h3', { className: 'project-entry-title' }, [
+            el(
+              'a',
+              {
+                href: project.link || project.sourceRepository,
+                target: '_blank',
+                rel: 'noopener noreferrer',
+                className: 'gh-repo-link',
+              },
+              [
+                displayTitle,
+                el('span', {
+                  className: 'project-entry-external',
+                  'aria-hidden': 'true',
+                  textContent: '↗',
+                }),
+                el('span', {
+                  className: 'sr-only',
+                  textContent: ' (opens in a new tab)',
+                }),
+              ],
+            ),
+          ]),
+          el('p', {
+            className: 'project-entry-desc',
+            textContent: smartQuotes(project.desc),
+          }),
+          specs.length > 0
+            ? el(
+                'div',
+                { className: 'project-entry-specs' },
+                specs.map(([label, val]) =>
+                  el('p', { className: 'project-spec-row' }, [
+                    el('span', {
+                      className: 'project-spec-label',
+                      textContent: `${label}:`,
+                    }),
+                    smartQuotes(val),
+                  ]),
+                ),
+              )
+            : null,
+          project.tech && project.tech.length > 0
+            ? el(
+                'div',
+                { className: 'project-entry-tech' },
+                project.tech.map((t) =>
+                  el('span', { className: 'tech-tag', textContent: t }),
+                ),
+              )
+            : null,
+          actions.length > 0
+            ? el('div', { className: 'gh-repo-actions' }, actions)
+            : null,
+        ]),
+      ],
+    );
+  }
+
   function renderOrgProject(project) {
     const tier =
       project.status === 'archive'
@@ -714,6 +851,39 @@ export function initProjects() {
     const filteredRepos = getFilteredRepos();
 
     const sections = [];
+
+    // 0. Featured Engineering Projects
+    if (featuredProjects.length > 0) {
+      sections.push(
+        el(
+          'section',
+          {
+            className: 'projects-group',
+            'aria-labelledby': 'projects-featured',
+          },
+          [
+            el('div', { className: 'section-header' }, [
+              el('h2', {
+                id: 'projects-featured',
+                className: 'section-heading',
+                textContent: 'Featured engineering projects',
+              }),
+              el('p', {
+                className: 'section-header-meta',
+                textContent: `${featuredProjects.length} selected`,
+              }),
+            ]),
+            el(
+              'ol',
+              { className: 'projects-register' },
+              featuredProjects.map((project) =>
+                el('li', {}, [renderFeaturedProject(project)]),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
 
     // 1. Live Status Bar
     const autoBtn = el('button', {
@@ -1389,7 +1559,7 @@ export function initProjects() {
               el('h2', {
                 id: 'projects-organization',
                 className: 'section-heading',
-                textContent: 'Organization & event work',
+                textContent: 'Campus & event work',
               }),
               el('p', {
                 className: 'section-header-meta',
@@ -1399,7 +1569,7 @@ export function initProjects() {
             el('p', {
               className: 'projects-group-note',
               textContent:
-                'Leadership, team platforms, and client work built outside public personal repositories.',
+                'Technical contributions to campus events and web platforms.',
             }),
             el(
               'ol',

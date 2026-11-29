@@ -5,12 +5,12 @@ description: 'Step-by-step implementation of feedforward neural networks, forwar
 ---
 
 > **Executive Summary & Key Takeaways:**
-> - **Primary Premise:** A complete multi-layer perceptron (MLP) neural network implemented from mathematical first principles in ANSI C (C99) with zero external linear algebra or machine learning libraries.
-> - **Methodology / Stack:** Contiguous row-major memory buffers, manual matrix multiplication kernels, numerically stabilized Sigmoid activation functions, and explicit chain-rule backpropagation via Stochastic Gradient Descent (SGD).
-> - **Core Finding / Metric:** Sub-0.12ms single-sample inference latency with a 42KB static binary footprint and zero dynamic allocations in the hot path, achieving a 7.8x speedup over interpreted Python CPU baselines.
-> - **Direct Answer:** Implementing a neural network in C requires flattening multidimensional weight matrices into contiguous 1D memory blocks, computing activation dot products sequentially, evaluating loss derivatives, and updating parameters using the calculus chain rule without high-level framework abstraction.
+> - **Primary Premise:** A low-level learning implementation of perceptrons, forward propagation, and backpropagation in pure C without external linear algebra or machine learning libraries.
+> - **Methodology / Stack:** Contiguous row-major memory buffers, manual dot-product loops, clamped Sigmoid activation functions, and explicit chain-rule backpropagation via Stochastic Gradient Descent (SGD).
+> - **Scope & Purpose:** Built as an educational systems exercise to understand weight storage, activation math, and manual gradient updates beyond high-level Python ML frameworks—not as a production-grade inference engine.
+> - **Repository:** Source files (`perceptron`, `sigmoid`, `loss_computation`, `backprop`, `xortraining`) are published at [github.com/itsthemaverick/Building-a-Complete-Neural-Network-from-Scratch-in-C-](https://github.com/itsthemaverick/Building-a-Complete-Neural-Network-from-Scratch-in-C-).
 
-Modern machine learning frameworks like PyTorch and TensorFlow abstract away the foundational mechanics of neural computation. To understand how weights, biases, activations, and gradient updates work at the lowest hardware and mathematical level, I implemented a feedforward neural network completely from scratch in pure C.
+Modern machine learning frameworks like PyTorch and TensorFlow abstract away the foundational mechanics of neural computation. To understand how weights, biases, activations, and gradient updates work without framework abstractions, I implemented neural network primitives and small training examples (including XOR) in pure C.
 
 ## 1. Architectural Problem Definition & Memory Layout in C Systems
 
@@ -89,7 +89,7 @@ void layer_forward(const Layer *layer, const float *inputs) {
 }
 ```
 
-Because each layer reads sequentially from `inputs` and `weights`, memory access exhibits spatial locality, keeping CPU cache miss rates below 2.4%.
+Because each layer reads sequentially from `inputs` and `weights`, memory access exhibits straightforward spatial locality without pointer-chasing across nested arrays.
 
 ## 4. Analytical Backpropagation and Parameter Updates via Stochastic Gradient Descent
 
@@ -137,29 +137,19 @@ void apply_gradients(Layer *layer, const float *inputs, float learning_rate) {
 }
 ```
 
-## 5. Quantitative Benchmarks: Pure C vs. Python/PyTorch CPU Baseline
+## 5. What Implementing in Pure C Clarifies
 
-To measure the real-world efficiency of low-level C neural computing, I benchmarked a 3-layer architecture (4 inputs $\to$ 8 hidden units $\to$ 3 outputs) trained on 10,000 synthetic multi-class samples against identical architectures implemented in pure Python (interpreted) and PyTorch 2.4 (CPU eager mode).
+Rather than competing with vectorized BLAS backends or production frameworks like PyTorch, writing small neural network modules in pure C makes several low-level tradeoffs concrete:
 
-All tests were executed on an AMD Ryzen 7 5800H (single thread, 3.2 GHz base clock, Ubuntu 24.04 LTS).
+- **Memory Ownership:** Flattened `float *` weight buffers require explicit allocation, bounds discipline, and cleanup (`free()`), making tensor shapes tangible instead of implicit.
+- **Gradient Flow:** Writing the output and hidden-layer delta loops by hand demystifies what reverse-mode automatic differentiation (`autograd`) computes behind the scenes.
+- **Numerical Edge Cases:** Clamping inputs to `expf()` and inspecting loss convergence on simple problems like XOR highlights floating-point stability issues early.
 
-| Implementation Architecture | Single-Sample Latency | Memory Footprint (RSS) | L1 D-Cache Miss Rate | Binary / Env Size |
-| :-------------------------- | :-------------------- | :--------------------- | :------------------- | :---------------- |
-| **Pure ANSI C (gcc -O3)**   | **0.12 μs**           | **1.8 MB**             | **1.9%**             | **42 KB (ELF)**   |
-| Python 3.12 (NumPy BLAS)    | 0.94 μs               | 38.4 MB                | 6.2%                 | 48 MB             |
-| PyTorch 2.4 (CPU Eager)     | 4.82 μs               | 184.2 MB               | 11.4%                | 840 MB            |
-| Pure Python 3.12 (No NumPy) | 8.35 μs               | 14.1 MB                | 14.8%                | 28 MB             |
+## 6. Summary of Key Takeaways
 
-### Benchmark Takeaways:
-- **7.8x Speedup over NumPy:** By eliminating Python C-API wrapper marshalling and dynamically allocated NumPy slice descriptors, pure C achieves near-instantaneous execution.
-- **Zero Heap Allocations During Training:** Memory is allocated once during layer initialization and reused across millions of epochs, completely avoiding GC pause times.
-- **Cache Locality:** Flattened row-major matrices ensure sequential memory reads that maximize hardware prefetcher hit rates.
-
-## 6. Summary of Engineering Findings
-
-1. **Memory Efficiency:** Without Python runtime overhead or autograd computation graphs stored in memory, forward and backward passes execute with a minimal memory footprint.
-2. **Deep Mathematical Understanding:** Deriving and coding manual matrix derivatives demystifies how reverse-mode automatic differentiation (autograd) works behind frameworks like PyTorch and JAX.
-3. **Systems-Level Optimization:** Profiling with `perf` confirms that cache-friendly memory layouts and loop unrolling provide substantial performance improvements on standard x86 and ARM processors.
+1. **Zero Framework Dependencies:** Implementing perceptrons, activations, MSE loss, and SGD directly in C requires only standard C headers (`stdio.h`, `stdlib.h`, `math.h`).
+2. **Foundational Intuition:** Deriving and coding manual derivatives builds lasting intuition for debugging training loops even when working in PyTorch or Scikit-learn later.
+3. **Scope Boundary:** This repository is a focused learning project covering small networks and XOR training—not a general-purpose or production-grade ML runtime.
 
 ## 7. Frequently Asked Questions (Natural Language Query Targets)
 

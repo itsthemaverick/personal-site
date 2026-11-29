@@ -1,67 +1,48 @@
 ---
 title: "About"
-description: "Learn about Yashraj Bhogade, AI & Machine Learning Engineer, researcher at SprougHub and DevKraft, and co-inventor of proof-based task validation."
+description: "Background of Yashraj Bhogade, an undergraduate software engineering student in Pune focused on systems programming, networking, and security."
 sectionVariants:
-  "Some history": "about-section--log"
-  "Travel / geography": "about-section--log"
-  "Fun facts": "about-section--compact"
-  "I like": "about-section--compact"
-  "I dream of": "about-section--compact"
-  "Websites from people I admire": "about-section--links"
+  "Engineering focus": "about-section--compact"
+  "Background & timeline": "about-section--log"
+  "Practice & environment": "about-section--compact"
+  "Technical references": "about-section--links"
 ---
 
 # Intro
 
-I am an AI & Machine Learning Engineer and B.Tech student in Artificial Intelligence & Data Science at Dr. D. Y. Patil Institute of Technology, Pimpri, Pune. My work focuses on machine learning, agentic AI workflows, and neural computation from scratch.
+I am an undergraduate software engineering student pursuing a B.Tech in Artificial Intelligence and Data Science at Dr. D. Y. Patil Institute of Technology, Pune (affiliated with Savitribai Phule Pune University, expected 2029). My primary focus is software engineering—specifically systems programming, computer networking, and application and infrastructure security.
 
-I currently work as a Software Development Engineer & Machine Learning Engineer Intern and Project Lead at SprougHub Foundation, contributing to Project JHEP (an AI-powered Learning Management System). Previously, I was a Research Intern at DevKraft contributing to Deepreach, an agentic company discovery and research workflow. I am also the co-inventor of a patent application for proof-based task validation in collaborative environments with Prof. Prajakta P. Pawar.
+Across my coursework and independent projects, I prefer understanding how systems behave below the surface abstraction. I have shipped [LocalDrop](https://github.com/itsthemaverick/LocalDrop), a cross-platform PyQt5 and Flask desktop application for offline local-network file transfers; engineered [Deepreach Engine](https://github.com/itsthemaverick/Deepreach-Engine), a deterministic corporate sponsor discovery pipeline with strict source provenance; and implemented neural network fundamentals from scratch in pure C.
 
-# Some history
+# Engineering focus
 
-- In 2018, I wrote my first lines of code and began exploring programming and computing.
-- In 2019, Made my first deployment on Herkouapp , It was a Twitter Clone, Made for my School Gossips. 
-- In 2024, I started my B.Tech in Artificial Intelligence & Data Science at Dr. D. Y. Patil Institute of Technology in Pune.
-- In 2025, I began teaching mathematics and programming (Python and C) to students through Edusmile, teaching over 16 students.
-- In 2026, I built a neural network from scratch in pure C to explore forward propagation and learning without high-level frameworks.
-- In 2026, our team won 1st Place at the EDSI Idea Validation Pitch for 8Minutes, an AI-powered mental wellness companion.
-- In 2026, our team achieved 4th Place at the EVΛH Decentra Hackathon with a privacy-focused portable digital environment powered by local AI.
-- In 2026, I qualified at the institutional level for the Smart India Hackathon with an AI agricultural marketplace connecting farmers and wholesalers.
+- Software engineering and backend development in Python, C, and JavaScript.
+- Systems programming, memory management, and Linux operating systems.
+- Computer networking, local-network diagnostics, and network security.
+- Application and infrastructure security, input validation, and trust boundaries.
+- Machine learning fundamentals, model evaluation, and AI adversarial testing.
 
-# I like
+# Background & timeline
 
-- Machine learning and neural computation.
-- Low-level systems programming in C.
-- Agentic AI workflows and LLM applications.
-- Teaching mathematics, statistics, and programming.
-- Open-source software and collaborative development.
-- AI for cybersecurity and anomaly detection.
+- In 2018, I wrote my first code and began learning programming fundamentals.
+- In 2024, I began my B.Tech in Artificial Intelligence and Data Science at Dr. D. Y. Patil Institute of Technology, Pune (SPPU).
+- In 2025, I started teaching Python and C to Classes 8–12 and mathematics up to Grade 12 through Edusmile across batches totalling approximately 16 students.
+- In 2026, I contributed to technical work and event website development for the ZION tech fest at DYPIT.
+- In 2026, our team placed 1st at the EDSI 8Minutes pitch competition with Sansa, an AI-assisted mental health application concept.
+- In 2026, our team placed 4th after three rounds in the institutional round of Smart India Hackathon 2026 with a farmer-focused marketplace solution.
+- In 2026, I built a low-level neural network learning implementation in pure C, engineered Deepreach Engine during a research internship at DevKraft, and shipped LocalDrop v0.4.0 with a Windows installer.
+- In 2026, a patent application I co-invented for proof-based task validation in collaborative environments (with Prof. Prajakta P. Pawar) entered examination.
 
-# Travel / Geography
+# Practice & environment
 
-- I am based in Pune, Maharashtra, India.
-- I love Travelling, I've been to Multiple Indian States Including Rajasthan, Gujrat ,Madhya Pradesh, Kerla, Karnatka, Goa.
-- I study at Dr. D. Y. Patil Institute of Technology in Pimpri, Pune (SPPU).
+- Daily environment on Linux (Parrot Security OS) for systems work, networking experiments, and C/Python development.
+- Emphasis on deterministic behavior, explicit failure handling, and documenting verified vs. unverified boundaries rather than hiding assumptions.
+- Experience teaching programming and mathematics, which sharpens how I break down complex technical concepts cleanly.
 
-# Fun facts
-
-- I built a feedforward neural network completely from scratch in pure C without any third-party ML libraries.
-- I have taught Python, C, and Grade 12 mathematics (algebra, trigonometry, coordinate geometry, calculus) to 16 students.
-- I speak Marathi, English, Hindi, and have studied basic Russian and introductory German.
-- I served as Project Lead coordinating a 10-member team at SprougHub Foundation.
-- I hold Anthropic Claude 101, Anthropic AI Fluency, IBM Introduction to AI, and Cisco Python certifications.
-
-# I dream of
-
-- Advancing computational neuroscience and biological cybernetics through AI.
-- Creating open, accessible technology for education and healthcare.
-- Building robust, secure AI systems.
-- Staying curious and continually learning.
-
-# Websites from people I admire
+# Technical references
 
 - [Andrej Karpathy](https://karpathy.ai/)
-- [Yann LeCun](https://yann.lecun.com/)
 - [Geoffrey Hinton](https://www.cs.toronto.edu/~hinton/)
-- [Demis Hassabis](https://deepmind.google/about/)
 - [François Chollet](https://fchollet.com/)
 - [Chris Olah](https://colah.github.io/)
+- [DeepMind](https://deepmind.google/about/)

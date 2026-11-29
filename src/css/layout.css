@@ -413,7 +413,7 @@
 }
 
 @media screen and (min-width: 736px) {
-  @container site-header (min-width: 42rem) {
+  @container site-header (min-width: 48rem) {
     .nav-links {
       display: flex;
       margin: 0 1.5rem;

@@ -581,6 +581,28 @@
   margin-top: 0.85rem;
 }
 
+.project-entry-specs {
+  margin: 0.75rem 0 0;
+  display: grid;
+  gap: 0.4rem;
+  max-width: var(--measure-read);
+}
+
+.project-spec-row {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--color-fg);
+}
+
+.project-spec-label {
+  font-family: var(--font-display);
+  font-size: var(--text-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-fg-bold);
+  margin-right: 0.35rem;
+}
+
 .gh-action-btn,
 .gh-action-link {
   appearance: none;
