@@ -1780,6 +1780,7 @@ function renderDocument({
   ${hideShellNav ? '' : renderHeaderAndMenu(site, currentPath, depth)}
   ${bodyContent}
   <script type="module" src="${escapeHtml(hrefFor(depth, '/assets/js/main.js'))}"></script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f5ca54aa29464ec5b793b799e82adc9e"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
 `;
