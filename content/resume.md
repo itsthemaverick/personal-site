@@ -28,7 +28,7 @@ work:
     highlights:
       - "Instructed foundational programming in C and Python in small-group sessions."
       - "Taught Grade 12 mathematics covering algebra, trigonometry, coordinate geometry, calculus, statistics, and probability."
-  - name: "ZION, DYPIT"
+  - name: "Zion DYPIT"
     position: "Technical Team Member (Campus Event)"
     url: "https://ziondit.online"
     startDate: "2026-01-01"
